@@ -8,7 +8,7 @@ import { DAY, PLAYER, STEP } from './config.js';
 import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
 const START_SECONDS = 6;
-const PLAY_SECONDS = 30;
+const PLAY_SECONDS = 22;
 const NIGHT_LIMIT_SECONDS = 120;
 const WIN_LIMIT_SECONDS = 420;
 
@@ -108,6 +108,27 @@ export function stageShot(name, world) {
     for (let i = 0; i < PLAY_SECONDS / STEP; i += 1) {
       if (state.over) break;
       world.step(STEP, autopilot(state, world, true), false);
+    }
+    // Final menebang: arahkan pemain ke pohon hidup terdekat, lalu tebang
+    // sampai satu tebasan mendarat (chopAnim > 0 + floater "+1 kayu"
+    // terbaru), lalu berhenti seketika supaya ayunan kapak, partikel daun,
+    // dan floaternya membeku di frame jepretan. Batas 8 detik supaya adegan
+    // tetap siang (jam game 30 + 8 < 40); bila tidak ketemu, pakai frame
+    // terakhir apa adanya.
+    let chopTree = null;
+    let chopD = Infinity;
+    for (const t of state.trees) {
+      if (t.felled) continue;
+      const d = dist(state.player.x, state.player.y, t.x, t.y);
+      if (d < chopD) { chopD = d; chopTree = t; }
+    }
+    if (chopTree) {
+      for (let i = 0; i < 8 / STEP; i += 1) {
+        if (state.over) break;
+        world.step(STEP, moveTo(state, { x: chopTree.x, y: chopTree.y }), false);
+        const lastFloater = state.floaters[state.floaters.length - 1];
+        if (state.player.chopAnim > 0 && lastFloater && lastFloater.text.includes('kayu')) break;
+      }
     }
     return { screen: SCREEN_PLAY, best: state.score };
   }

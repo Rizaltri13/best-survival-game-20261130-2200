@@ -16,6 +16,7 @@ Buka `game/index.html` di desktop Chrome (atau `node serve.ts` lalu buka http://
 - **E** — mengumpulkan kayu / batu / buah di dekatmu
 - **F** — makan buah (mengisi lapar)
 - **1–4** — membuat Kapak, Perangkap, Api Unggun, Pondok (atau klik tombolnya)
+- **T** — memasang perangkap di depanmu (bila punya perangkap; atau klik slot Perangkap di inventaris)
 - **P** — jeda, **M** — bisu, **R** — main lagi, **Enter** — mulai
 
 ## Aturan
@@ -23,7 +24,7 @@ Buka `game/index.html` di desktop Chrome (atau `node serve.ts` lalu buka http://
 - Satu hari 60 detik: 40 detik siang, 20 detik malam. Menang bila bertahan sampai akhir hari ke-3.
 - **Lapar** terkuras terus; makan buah untuk mengisinya. Lapar habis menggerogoti nyawa.
 - **Malam dingin**: tanpa api unggun atau pondok, nyawa berkurang. Api juga mengusir harimau.
-- **Harimau** muncul tiap malam dan mengintaimu. Lari, berlindung di dekat api, atau pasang perangkap di jalannya.
+- **Harimau** muncul tiap malam dan mengintaimu. Lari, berlindung di dekat api, atau pasang perangkap di jalannya — buat perangkap dengan tombol 2, lalu pasang dengan **T** atau klik slot Perangkap di inventaris; harimau yang menginjaknya kabur (+50).
 - **Pondok** memulihkan nyawa saat kau berlindung di dalamnya pada malam hari.
 - Skor: mengumpulkan +5, menumbangkan pohon +10, membuat kerajinan +25, mengusir harimau +50, bertahan sehari +100. Bintang 2 di 500, bintang 3 di 900.
 

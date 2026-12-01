@@ -264,7 +264,7 @@ export function createWorld(random) {
     }
     if (kind === 'trap') {
       inv.trap += 1;
-      toast('Perangkap dibuat! Letakkan dengan tombol 2 di dekat jalan harimau.');
+      toast('Perangkap dibuat! Pasang dengan T atau klik slot Perangkap di inventaris.');
       return EVENT_CRAFT;
     }
     if (kind === 'fire') {

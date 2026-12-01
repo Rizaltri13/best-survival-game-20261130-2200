@@ -1,6 +1,7 @@
 // Keyboard dan mouse: WASD/panah bergerak, E mengumpulkan, F makan buah,
-// 1-4 membuat kerajinan, klik untuk berjalan ke titik itu atau memakai
-// stasiun, Enter memulai, P jeda, M bisu, R mengulang.
+// 1-4 membuat kerajinan, T memasang perangkap (bila punya), klik slot
+// Perangkap di inventaris juga memasang, klik untuk berjalan ke titik itu
+// atau memakai stasiun, Enter memulai, P jeda, M bisu, R mengulang.
 
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
@@ -12,6 +13,7 @@ export const ACTION_CRAFT_AXE = 64;
 export const ACTION_CRAFT_TRAP = 128;
 export const ACTION_CRAFT_FIRE = 256;
 export const ACTION_CRAFT_HUT = 512;
+export const ACTION_PLACE_TRAP = 1024;
 
 const KEY_ACTIONS = {
   Enter: ACTION_CONFIRM,
@@ -30,6 +32,8 @@ const KEY_ACTIONS = {
   2: ACTION_CRAFT_TRAP,
   3: ACTION_CRAFT_FIRE,
   4: ACTION_CRAFT_HUT,
+  t: ACTION_PLACE_TRAP,
+  T: ACTION_PLACE_TRAP,
 };
 
 const KEY_DIRECTIONS = {

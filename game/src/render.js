@@ -49,6 +49,7 @@ export function createRenderer(canvas) {
   nightCanvas.height = VIEW.height;
   const nctx = nightCanvas.getContext('2d');
   let lastButtons = [];
+  let lastInventorySlots = [];
   let lastEatButton = null;
 
   function camera(state) {
@@ -735,8 +736,10 @@ export function createRenderer(canvas) {
     ctx.font = 'bold 11px ' + FONT;
     ctx.fillStyle = PALETTE.muted;
     ctx.fillText('INVENTARIS', 26, 654);
+    lastInventorySlots = [];
     slots.forEach(([kind, label, count], i) => {
       const sx = 26 + i * 64;
+      lastInventorySlots.push({ kind, x: sx, y: 658, w: 62, h: 48 });
       drawIcon(kind, sx + 8, 664, 26);
       ctx.fillStyle = PALETTE.text;
       ctx.font = 'bold 15px ' + FONT;
@@ -775,7 +778,7 @@ export function createRenderer(canvas) {
       ctx.fillText(`${r.wood} kayu + ${r.stone} batu`, bx + 48, by + 42);
       ctx.fillStyle = PALETTE.muted;
       ctx.font = '10px ' + FONT;
-      ctx.fillText(kind === 'axe' ? 'tebang 2x cepat' : kind === 'trap' ? 'usir harimau' : kind === 'fire' ? 'lawan malam' : 'pulih di malam', bx + 48, by + 60);
+      ctx.fillText(kind === 'axe' ? 'tebang 2x cepat' : kind === 'trap' ? 'pasang [T]' : kind === 'fire' ? 'lawan malam' : 'pulih di malam', bx + 48, by + 60);
       lastButtons.push({ kind, x: bx, y: by, w: 96, h: 70 });
     });
 
@@ -783,12 +786,14 @@ export function createRenderer(canvas) {
     ctx.textAlign = 'center';
     ctx.font = '12px ' + FONT;
     ctx.fillStyle = 'rgba(242, 234, 216, 0.85)';
-    ctx.fillText('WASD/klik: jalan   •   E: kumpul   •   F: makan buah   •   P: jeda   •   M: bisu', 600, 700);
+    ctx.fillText('WASD/klik: jalan   •   E: kumpul   •   F: makan   •   T: perangkap   •   P: jeda   •   M: bisu', 600, 700);
     lastEatButton = { x: 560, y: 676, w: 80, h: 0 };
   }
 
   function panel(ctx2, x, y, w, h) {
-    ctx2.fillStyle = 'rgba(10, 18, 10, 0.88)';
+    // Panel tembus pandang: hutan tetap terlihat di baliknya, teks tetap
+    // terbaca karena panel gelap + garis tepi emas.
+    ctx2.fillStyle = 'rgba(10, 18, 10, 0.82)';
     roundRect(ctx2, x, y, w, h, 16);
     ctx2.fill();
     ctx2.strokeStyle = PALETTE.panelBorder;
@@ -817,7 +822,8 @@ export function createRenderer(canvas) {
   }
 
   function drawTitle(state, best) {
-    ctx.fillStyle = 'rgba(6, 12, 8, 0.62)';
+    // Redup tipis saja supaya hutan di balik panel judul tetap terlihat.
+    ctx.fillStyle = 'rgba(6, 12, 8, 0.38)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     panel(ctx, 320, 110, 640, 480);
     ctx.textAlign = 'center';
@@ -834,8 +840,8 @@ export function createRenderer(canvas) {
     ctx.fillText('Bertahanlah 3 hari hingga tim penyelamat tiba.', 640, 324);
     ctx.fillStyle = PALETTE.text;
     ctx.font = '15px ' + FONT;
-    ctx.fillText('WASD / klik — berjalan      E — mengumpulkan      F — makan buah', 640, 372);
-    ctx.fillText('1-4 — membuat kapak, perangkap, api, pondok      P — jeda', 640, 396);
+    ctx.fillText('WASD / klik — berjalan      E — mengumpulkan      F — makan buah      P — jeda', 640, 372);
+    ctx.fillText('1-4 — membuat kapak, perangkap, api, pondok      T — pasang perangkap', 640, 396);
     ctx.fillStyle = PALETTE.gold;
     ctx.font = 'bold 20px ' + FONT;
     const blink = 0.85 + Math.sin(state.elapsed * 4) * 0.15;
@@ -853,7 +859,7 @@ export function createRenderer(canvas) {
   }
 
   function drawPaused() {
-    ctx.fillStyle = 'rgba(6, 12, 8, 0.6)';
+    ctx.fillStyle = 'rgba(6, 12, 8, 0.45)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     panel(ctx, 440, 260, 400, 180);
     ctx.textAlign = 'center';
@@ -868,7 +874,8 @@ export function createRenderer(canvas) {
 
   function drawOver(state, best) {
     const win = state.over === 'win';
-    ctx.fillStyle = win ? 'rgba(8, 24, 10, 0.72)' : 'rgba(24, 6, 6, 0.72)';
+    // Redup tipis supaya hutan di balik panel akhir tetap terlihat.
+    ctx.fillStyle = win ? 'rgba(8, 24, 10, 0.45)' : 'rgba(24, 6, 6, 0.45)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     panel(ctx, 320, 120, 640, 470);
     ctx.textAlign = 'center';
@@ -950,7 +957,7 @@ export function createRenderer(canvas) {
     if (screen === SCREEN_TITLE) drawTitle(state, best);
     else if (screen === SCREEN_PAUSED) drawPaused();
     else if (screen === SCREEN_OVER) drawOver(state, best);
-    return { buttons: lastButtons, eatButton: lastEatButton };
+    return { buttons: lastButtons, eatButton: lastEatButton, inventorySlots: lastInventorySlots };
   }
 
   return { draw };

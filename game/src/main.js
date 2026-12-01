@@ -9,7 +9,7 @@
 import { BEST_KEY, PLAYER, STEP, VIEW } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, EVENT_CRAFT, EVENT_DAY, EVENT_EAT, EVENT_GATHER, EVENT_HURT, EVENT_NIGHT, EVENT_OVER, EVENT_TIGER, EVENT_TRAP, EVENT_WIN } from './world.js';
-import { ACTION_CONFIRM, ACTION_CRAFT_AXE, ACTION_CRAFT_FIRE, ACTION_CRAFT_HUT, ACTION_CRAFT_TRAP, ACTION_EAT, ACTION_INTERACT, ACTION_MUTE, ACTION_PAUSE, ACTION_RESTART, createInput } from './input.js';
+import { ACTION_CONFIRM, ACTION_CRAFT_AXE, ACTION_CRAFT_FIRE, ACTION_CRAFT_HUT, ACTION_CRAFT_TRAP, ACTION_EAT, ACTION_INTERACT, ACTION_MUTE, ACTION_PAUSE, ACTION_PLACE_TRAP, ACTION_RESTART, createInput } from './input.js';
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { stageShot } from './shots.js';
 import { createAudio } from './audio.js';
@@ -114,11 +114,29 @@ function runGame() {
     else if (events & EVENT_OVER) endGame();
   }
 
-  /** Klik di layar: tombol kerajinan dulu, lalu jalan/kumpul di dunia. */
+  /** Klik di layar: slot Perangkap di inventaris dulu, lalu tombol
+   * kerajinan, lalu jalan/kumpul di dunia. */
   function handleClicks(cam) {
     for (const click of input.takeClicks()) {
       audio.unlock();
       let used = false;
+      // Klik slot Perangkap di inventaris = pasang perangkap di depan pemain.
+      for (const slot of ui.inventorySlots ?? []) {
+        if (slot.kind === 'trap' && click.x >= slot.x && click.x <= slot.x + slot.w && click.y >= slot.y && click.y <= slot.y + slot.h) {
+          if (screen === SCREEN_PLAY) {
+            if (world.state.inventory.trap > 0) {
+              world.placeTrap();
+              audio.trap();
+            } else {
+              audio.click();
+              announce('Belum punya perangkap. Buat dulu dengan tombol 2 (4 kayu + 1 batu).');
+            }
+          }
+          used = true;
+          break;
+        }
+      }
+      if (used) continue;
       for (const b of ui.buttons) {
         if (click.x >= b.x && click.x <= b.x + b.w && click.y >= b.y && click.y <= b.y + b.h) {
           if (screen === SCREEN_PLAY) {
@@ -163,9 +181,9 @@ function runGame() {
       screen = SCREEN_PLAY;
       announce('Bermain.');
     }
-    // Hanya aksi permainan (kumpul/makan/kerajinan) yang dikembalikan; aksi
-    // layar (mulai/jeda/bisu) sudah ditangani di atas.
-    return actions & (ACTION_INTERACT | ACTION_EAT | ACTION_CRAFT_AXE | ACTION_CRAFT_TRAP | ACTION_CRAFT_FIRE | ACTION_CRAFT_HUT);
+    // Hanya aksi permainan (kumpul/makan/kerajinan/pasang perangkap) yang
+    // dikembalikan; aksi layar (mulai/jeda/bisu) sudah ditangani di atas.
+    return actions & (ACTION_INTERACT | ACTION_EAT | ACTION_CRAFT_AXE | ACTION_CRAFT_TRAP | ACTION_CRAFT_FIRE | ACTION_CRAFT_HUT | ACTION_PLACE_TRAP);
   }
 
   function step(actions) {
@@ -196,7 +214,7 @@ function runGame() {
         : actions & ACTION_CRAFT_TRAP ? 'trap'
         : actions & ACTION_CRAFT_FIRE ? 'fire'
         : actions & ACTION_CRAFT_HUT ? 'hut' : null,
-      placeTrap: false,
+      placeTrap: Boolean(actions & ACTION_PLACE_TRAP),
     };
     // Klik di dekat sumber daya = berjalan ke sana lalu mengumpulkan.
     if (moveTarget && !inputState.interact) {
